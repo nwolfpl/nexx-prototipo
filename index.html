@@ -16,6 +16,7 @@
 </head>
 <body>
 <style>
+<style>
   :root{
     --ink:#0A0F1C; --s1:#101A2E; --s2:#16223A; --s3:#1F2D49;
     --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.055);
@@ -309,9 +310,10 @@
 
   .footnote{ grid-column:1/-1; text-align:center; color:var(--page-dim); font-size:12.5px; margin-top:4px; }
 
-  /* instalado como app (PWA standalone): some a moldura, vira o app inteiro */
-  @media (display-mode: standalone){
-    .stage{ padding:0; display:block; background:var(--ink); }
+  /* no celular ou instalado como app: some a moldura, vira o app inteiro */
+  @media (display-mode: standalone), (max-width: 700px){
+    html,body{ height:100%; overflow:hidden; }
+    .stage{ padding:0; display:block; background:var(--ink); min-height:0; height:100%; }
     .rail,.footnote{ display:none; }
     .phone{ width:100%; max-width:none; height:100vh; height:100dvh; aspect-ratio:auto; border-radius:0; padding:0; border:none; box-shadow:none; }
     .screen{ border-radius:0; padding-top:env(safe-area-inset-top); }
