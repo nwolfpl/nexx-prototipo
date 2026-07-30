@@ -1,0 +1,1484 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexx · Plano de treino V2 — protótipo</title>
+<style>
+/* ============================================================
+   Protótipo — o plano de treino ganha um construtor (30/jul/2026)
+   Tokens copiados do app.css real (:root), incluindo a FAMÍLIA DA IA
+   que a T4 entregou — aqui ela não é proposta, é vocabulário existente.
+   ============================================================ */
+:root{
+  --pagina:#05070C; --ink:#0A0F1C;
+  --s1:#101A2E; --s2:#16223A; --s3:#1F2D49;
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.055);
+  --sombra-card:inset 0 1px 0 rgba(255,255,255,.055);
+  --s1-grad:linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,0) 46%);
+  --txt:#EAF0FB; --dim:#8A94AC; --dim2:#5B6786; --chip-ink:#08111F;
+  --blue:#3B7BF0; --green:#82BA26; --lime:#93CB3E;
+  --brand:linear-gradient(120deg,#1C3E8B 0%,#82BA26 100%);
+  --acao:#82BA26; --pos:#7ECB4E; --neg:#F2814A;
+  --streak:#F5A83A; --streak-chip:#E08A18;
+  --cap:#2FB8C6; --cap-soft:rgba(47,184,198,.16); --cap-line:rgba(47,184,198,.42);
+  --pts-a:#5E3FD6; --pts-b:#8E6CF2; --pts-txt:#A78BFA;
+
+  /* A IA — entregue na T4. Único recurso do app com DEGRADÊ. */
+  --ia-a:#7C6BF5; --ia-b:#4FD1E8;
+  --ia-a-hi:#9B8CFF; --ia-b-hi:#5FDCF0;
+  --ia:linear-gradient(115deg,var(--ia-a),var(--ia-b));
+  --ia-txt:#A8BEFF;
+  --ia-soft:rgba(124,107,245,.13); --ia-line:rgba(124,107,245,.42);
+  --ia-glow:rgba(79,209,232,.18); --ia-brilho:rgba(255,255,255,.055);
+
+  --r-sm:12px; --r-md:16px; --r-lg:20px; --r-pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--pagina);color:var(--txt);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:28px 18px 60px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- shell do documento ---------- */
+.doc{max-width:1560px;margin:0 auto}
+.doc h1{font-size:23px;font-weight:850;letter-spacing:-.02em}
+.doc .lede{color:var(--dim);font-size:13.5px;line-height:1.65;max-width:78ch;margin-top:9px}
+.doc h2{font-size:15px;font-weight:850;margin:38px 0 4px;letter-spacing:-.01em}
+.doc h2 .n{color:var(--dim2);font-weight:800;margin-right:8px}
+.doc p.sub{color:var(--dim);font-size:12.5px;line-height:1.6;max-width:84ch;margin-bottom:16px}
+.doc a{color:var(--acao)}
+.tag{display:inline-block;font-size:10px;font-weight:850;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:var(--r-pill);vertical-align:middle}
+.tag.bad{background:rgba(242,129,74,.15);color:var(--neg);border:1px solid rgba(242,129,74,.4)}
+.tag.good{background:rgba(130,186,38,.15);color:var(--acao);border:1px solid rgba(130,186,38,.4)}
+.tag.ia{background:var(--ia-soft);color:var(--ia-txt);border:1px solid var(--ia-line)}
+
+/* ---------- diagnóstico ---------- */
+.diag{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:11px;margin:18px 0 4px}
+.dcard{background:var(--s1);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:14px 15px;box-shadow:var(--sombra-card)}
+.dcard .k{font-size:10px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:var(--neg)}
+.dcard .v{font-size:14px;font-weight:800;margin-top:7px;line-height:1.35}
+.dcard .d{font-size:12px;color:var(--dim);line-height:1.55;margin-top:6px}
+.dcard code{background:var(--s3);padding:1px 5px;border-radius:5px;font-size:11px;color:var(--txt)}
+
+/* ---------- fileira de telas ---------- */
+.telas{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px}
+.tela{width:375px;flex:none}
+.tela .cap{font-size:11.5px;font-weight:850;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:3px}
+.tela .cap b{color:var(--acao)}
+.tela .capd{font-size:12px;color:var(--dim2);line-height:1.5;margin-bottom:11px;min-height:52px}
+
+/* ---------- o telefone ---------- */
+.phone{width:375px;height:812px;background:var(--ink);border-radius:30px;overflow:hidden;
+  position:relative;border:1px solid var(--line);
+  box-shadow:0 30px 60px -24px rgba(0,0,0,.85);display:flex;flex-direction:column}
+/* As telas ROLAM de verdade no protótipo (a 7 e a 10 têm mais conteúdo que a
+   dobra, como teriam no celular) — barra escondida pra não poluir o frame. */
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px 20px;
+  scrollbar-width:none;-ms-overflow-style:none}
+.scroll::-webkit-scrollbar{display:none}
+.appbar{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;flex:none}
+.ava{width:34px;height:34px;border-radius:50%;background:var(--brand);flex:none;
+  border:2px solid rgba(130,186,38,.5)}
+.appbar .t{font-size:17px;font-weight:850;letter-spacing:-.01em;flex:1}
+.icon{width:30px;height:30px;border-radius:50%;background:var(--s2);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:13px;color:var(--dim)}
+.voltar{display:inline-flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--line);
+  border-radius:var(--r-pill);padding:7px 13px;font-size:12px;font-weight:800;color:var(--txt);
+  margin:2px 0 12px}
+.telahead .eyebrow{font-size:10px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.telahead h1{font-size:21px;font-weight:850;letter-spacing:-.02em;margin-top:5px;line-height:1.18}
+.telahead .sub{font-size:12.5px;color:var(--dim);line-height:1.55;margin-top:8px}
+
+/* passos (a barra de progresso do construtor) */
+.passos{display:flex;gap:5px;margin:0 0 14px}
+.passos i{flex:1;height:3px;border-radius:var(--r-pill);background:var(--s3)}
+.passos i.on{background:var(--acao)}
+.passos i.ia{background:var(--ia)}
+
+/* card */
+.card{background:var(--s1);background-image:var(--s1-grad);border:1px solid var(--line);
+  border-radius:18px;padding:15px;box-shadow:var(--sombra-card)}
+.card + .card{margin-top:11px}
+.card.suave{color:var(--dim);font-size:12.5px;line-height:1.55}
+.sep{height:1px;background:var(--line-2);margin:13px -15px}
+.rowhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 8px}
+.rowhead .h{font-size:14px;font-weight:850;letter-spacing:-.01em}
+.rowhead .r{font-size:11.5px;color:var(--dim);font-weight:600}
+.dim{color:var(--dim)}
+.dim2{color:var(--dim2)}
+.eyebrow{font-size:10px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:var(--acao)}
+
+/* botões */
+.btn{display:block;width:100%;text-align:center;padding:13px;border-radius:13px;
+  font-size:14px;font-weight:850;border:0;background:var(--brand);color:#fff;
+  text-decoration:none;letter-spacing:-.01em}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);
+  padding:11px;font-size:13px;font-weight:800}
+.btn.sm{padding:9px;font-size:12.5px}
+.btn.linha{display:inline-block;width:auto;padding:9px 14px}
+
+/* campos */
+.field{margin-top:13px}
+.field label{display:block;font-size:11.5px;font-weight:800;color:var(--dim);margin-bottom:7px}
+.input{width:100%;background:var(--s2);border:1px solid var(--line);border-radius:12px;
+  padding:12px 13px;color:var(--txt);font-size:14px;font-weight:700;font-family:inherit}
+.input.ph{color:var(--dim2);font-weight:600}
+.help{font-size:11px;color:var(--dim2);margin-top:6px;line-height:1.45}
+.opc{font-size:9.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--dim2);
+  border:1px solid var(--line);border-radius:5px;padding:1px 5px;margin-left:5px;vertical-align:1px}
+
+/* chips */
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--s2);border-radius:var(--r-pill);
+  padding:9px 14px;font-size:13px;font-weight:800;color:var(--dim)}
+.chip.on{background:rgba(130,186,38,.16);border-color:rgba(130,186,38,.55);color:var(--txt)}
+.chip.sp{border-color:rgba(124,198,75,.45)}
+
+/* opções em lista (uma pergunta por tela) */
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;gap:12px;align-items:center;background:var(--s1);border:1px solid var(--line);
+  border-radius:15px;padding:14px;box-shadow:var(--sombra-card)}
+.opt.on{border-color:rgba(130,186,38,.5);background:linear-gradient(135deg,rgba(130,186,38,.10),transparent 62%),var(--s1)}
+.opt .rd{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);flex:none;
+  display:grid;place-items:center}
+.opt.on .rd{border-color:var(--acao)}
+.opt.on .rd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acao)}
+.opt .m{flex:1;min-width:0}
+.opt .t{font-size:13.5px;font-weight:850}
+.opt .s{font-size:11.5px;color:var(--dim);margin-top:3px;line-height:1.45}
+.opt .badge{font-size:9px;font-weight:850;letter-spacing:.05em;text-transform:uppercase;
+  padding:2px 6px;border-radius:5px;background:var(--cap-soft);color:var(--cap);
+  border:1px solid var(--cap-line);flex:none}
+
+/* dias da semana em círculos */
+.dias{display:flex;gap:6px;margin-top:4px}
+.dia{flex:1;text-align:center}
+.dia .b{width:34px;height:34px;margin:0 auto;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--line);font-size:12px;font-weight:850;color:var(--dim)}
+.dia.on .b{background:rgba(130,186,38,.16);border-color:rgba(130,186,38,.55);color:var(--txt)}
+.dia.longao .b{border-color:var(--cap);background:var(--cap-soft);color:var(--txt)}
+.dia .r{font-size:9px;font-weight:800;color:var(--dim2);margin-top:5px}
+.dia.longao .r{color:var(--cap)}
+
+/* ===== A IA: portas e cartões (vocabulário da T4) ===== */
+/* Porta TOCÁVEL → dose baixa: borda, véu e faísca. Sem aurora, sem varredura. */
+.porta{display:flex;gap:12px;align-items:center;background:var(--s1);border:1px solid var(--line);
+  border-radius:16px;padding:14px;box-shadow:var(--sombra-card)}
+.porta + .porta{margin-top:10px}
+.porta.ia{border-color:var(--ia-line);
+  background:linear-gradient(135deg,var(--ia-soft),transparent 60%),var(--s1);
+  box-shadow:var(--sombra-card),0 0 20px -8px var(--ia-glow)}
+.porta .ic{width:38px;height:38px;border-radius:11px;background:var(--s3);flex:none;
+  display:grid;place-items:center;color:var(--dim)}
+.porta .m{flex:1;min-width:0}
+.porta .t{display:block;font-size:13.5px;font-weight:850}
+.porta .s{display:block;font-size:11.5px;color:var(--dim);margin-top:3px;line-height:1.45}
+.porta .chev{color:var(--dim2);font-weight:800;flex:none}
+
+/* a faísca */
+.iamark{position:relative;flex:none;width:24px;height:24px;border-radius:8px;display:grid;
+  place-items:center;background:linear-gradient(125deg,var(--ia-soft),var(--ia-glow));
+  border:1px solid var(--ia-line);
+  box-shadow:0 0 14px -3px var(--ia-glow), inset 0 1px 0 rgba(255,255,255,.09)}
+.iamark.g{width:44px;height:44px;border-radius:14px}
+.iamark.p{width:18px;height:18px;border-radius:6px;background:none;border:0;box-shadow:none}
+
+/* pílula de procedência */
+.prov-ia{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:850;
+  letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:6px;
+  border:1px solid var(--ia-line);color:var(--ia-txt);background:var(--ia-soft)}
+
+/* Cartão da PROPOSTA da IA: borda em degradê (ela assina), mas SEM varredura —
+   dentro dele há ação. A aurora fica só no cabeçalho, que não é tocável. */
+.proposta{position:relative;border-radius:18px;padding:1px;background:var(--ia);
+  box-shadow:0 16px 34px -24px var(--ia-glow)}
+.proposta > .in{background:var(--s1);border-radius:17px;overflow:hidden}
+.proposta .cab{position:relative;padding:15px;overflow:hidden}
+.proposta .cab::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(78% 130% at 4% 0%, var(--ia-soft), transparent 66%),
+             radial-gradient(60% 120% at 100% 100%, var(--ia-glow), transparent 62%)}
+.proposta .cab .l{position:relative;display:flex;gap:11px;align-items:flex-start}
+.proposta .cab h3{font-size:17px;font-weight:850;letter-spacing:-.02em;line-height:1.22}
+.proposta .cab .s{font-size:11.5px;color:var(--dim);margin-top:5px;line-height:1.45}
+.proposta .corpo{padding:0 15px 15px}
+.cred{display:block;font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ia-txt);opacity:.85;margin-top:8px;position:relative}
+
+/* curva das semanas (o plano de relance) */
+.curva{display:flex;align-items:flex-end;gap:3px;height:74px;margin-top:6px}
+.curva i{flex:1;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,var(--ia-a),rgba(124,107,245,.25));
+  position:relative}
+.curva i.rec{background:linear-gradient(180deg,var(--s3),rgba(31,45,73,.5))}
+.curva i.pico{background:linear-gradient(180deg,var(--ia-b-hi),rgba(79,209,232,.3))}
+.curva i.taper{background:linear-gradient(180deg,rgba(47,184,198,.6),rgba(47,184,198,.18))}
+.curva i.on{outline:1.5px solid var(--txt);outline-offset:1px}
+.blocos{display:flex;gap:3px;margin-top:6px}
+.blocos span{font-size:8.5px;font-weight:850;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--dim2);text-align:center;border-top:1px solid var(--line);padding-top:5px}
+.semrot{display:flex;gap:3px;margin-top:4px}
+.semrot span{flex:1;text-align:center;font-size:8px;color:var(--dim2);font-weight:750}
+
+/* linha de treino do plano */
+.plinha{display:flex;gap:11px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.plinha:last-child{border-bottom:0}
+.pdia{width:38px;flex:none;text-align:center;background:var(--s2);border:1px solid var(--line);
+  border-radius:10px;padding:5px 0}
+.pdia b{display:block;font-size:13px;font-weight:850;line-height:1}
+.pdia s{display:block;text-decoration:none;font-size:8px;font-weight:850;color:var(--dim);
+  letter-spacing:.06em;margin-top:2px}
+.plinha .m{flex:1;min-width:0}
+.plinha .t{font-size:13px;font-weight:800}
+.plinha .s{font-size:11px;color:var(--dim);margin-top:3px}
+.tipotag{font-size:9px;font-weight:850;letter-spacing:.05em;text-transform:uppercase;
+  padding:2px 6px;border-radius:5px;background:var(--s3);color:var(--dim);margin-left:6px}
+.tipotag.longo{background:var(--cap-soft);color:var(--cap)}
+.tipotag.forte{background:rgba(242,129,74,.16);color:var(--neg)}
+.tipotag.leve{background:rgba(130,186,38,.14);color:var(--acao)}
+
+/* a régua de segurança */
+.regra{display:flex;gap:9px;align-items:flex-start;font-size:11.5px;color:var(--dim);
+  line-height:1.45;margin-top:9px}
+.regra .ok{width:15px;height:15px;border-radius:50%;background:rgba(130,186,38,.16);
+  border:1px solid rgba(130,186,38,.5);flex:none;display:grid;place-items:center;
+  font-size:9px;color:var(--acao);font-weight:850;margin-top:1px}
+.regra b{color:var(--txt);font-weight:800}
+
+/* acordeão */
+.acc{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:13px 15px;
+  margin-top:11px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:var(--sombra-card)}
+.acc .t{font-size:13px;font-weight:800}
+.acc .c{font-size:11.5px;color:var(--dim);font-weight:700}
+
+/* folha de baixo (bottom sheet) */
+.folha{position:absolute;left:0;right:0;bottom:0;background:var(--ink);border-top:1px solid var(--line);
+  border-radius:22px 22px 0 0;padding:8px 16px 20px;box-shadow:0 -20px 50px -20px rgba(0,0,0,.9)}
+.folha .puxa{width:38px;height:4px;border-radius:var(--r-pill);background:var(--s3);margin:0 auto 13px}
+.veu{position:absolute;inset:0;background:rgba(5,7,12,.62)}
+
+/* tabbar / fab */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:62px;background:rgba(10,15,28,.93);
+  border-top:1px solid var(--line);display:flex;align-items:center;padding:0 6px 6px}
+.tabbar div{flex:1;text-align:center;font-size:9px;font-weight:800;color:var(--dim2);padding-top:8px}
+.tabbar div .d{width:19px;height:19px;margin:0 auto 4px;border-radius:6px;background:var(--s3)}
+.tabbar div.on{color:var(--acao)}
+.tabbar div.on .d{background:var(--brand)}
+.fab{position:absolute;right:17px;bottom:76px;width:52px;height:52px;border-radius:50%;
+  background:var(--brand);display:grid;place-items:center;font-size:25px;color:#fff;
+  box-shadow:0 12px 26px -8px rgba(28,62,139,.8)}
+
+/* barra fixa de ação (a decisão não foge da dobra) */
+.acaofixa{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 18px;
+  background:rgba(10,15,28,.94);border-top:1px solid var(--line-2)}
+
+/* estado "a IA está montando" */
+.montando{display:grid;place-items:center;text-align:center;padding:60px 10px}
+.montando .t{font-size:16px;font-weight:850;margin-top:16px}
+.montando .s{font-size:12.5px;color:var(--dim);margin-top:8px;line-height:1.55;max-width:30ch}
+.pulso{width:74px;height:74px;border-radius:24px;display:grid;place-items:center;
+  background:linear-gradient(125deg,var(--ia-soft),var(--ia-glow));border:1px solid var(--ia-line);
+  box-shadow:0 0 34px -8px var(--ia-glow);animation:pulso 2.4s ease-in-out infinite}
+@keyframes pulso{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.045);opacity:1}}
+@media (prefers-reduced-motion:reduce){.pulso{animation:none}}
+.passinhos{margin-top:22px;display:flex;flex-direction:column;gap:9px;text-align:left}
+.passinho{display:flex;gap:9px;align-items:center;font-size:12px;color:var(--dim)}
+.passinho .c{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);flex:none;
+  display:grid;place-items:center;font-size:9px;font-weight:850}
+.passinho.ok{color:var(--txt)}
+.passinho.ok .c{background:rgba(130,186,38,.18);border-color:rgba(130,186,38,.5);color:var(--acao)}
+.passinho.agora .c{border-color:var(--ia-line);background:var(--ia-soft);color:var(--ia-txt)}
+
+/* ===== recalibração: o DIFF é a peça (antes → depois) ===== */
+.diff{display:flex;flex-direction:column;gap:2px;margin-top:11px}
+.dl{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;background:var(--s2)}
+.dl .sem{width:52px;flex:none;font-size:10.5px;font-weight:850;color:var(--dim2);letter-spacing:.04em;text-transform:uppercase}
+.dl .de{font-size:12.5px;font-weight:800;color:var(--dim);text-decoration:line-through;text-decoration-color:var(--dim2)}
+.dl .ar{color:var(--dim2);font-size:11px}
+.dl .pra{font-size:13px;font-weight:850;color:var(--txt)}
+.dl.sobe .pra{color:var(--acao)}
+.dl.desce .pra{color:var(--ia-txt)}
+.dl.igual{opacity:.6}
+/* ⚠️ nome específico: `.nota` já é a CAIXA do doc (com borda e padding) e
+   inflava esta marquinha — a mesma colisão do `vazio` no app.css. */
+.dl .dmarca{margin-left:auto;font-size:10px;font-weight:800;color:var(--dim2)}
+
+/* ===== o Painel da IA (staff) ===== */
+.pnl{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px;
+  box-shadow:var(--sombra-card)}
+.pnl + .pnl{margin-top:10px}
+.pnl .h{font-size:13px;font-weight:850;display:flex;align-items:center;gap:8px}
+.pnl .h .st{font-size:9px;font-weight:850;letter-spacing:.05em;text-transform:uppercase;
+  padding:2px 6px;border-radius:5px}
+.st.on{background:rgba(130,186,38,.16);color:var(--acao);border:1px solid rgba(130,186,38,.45)}
+.st.off{background:var(--s3);color:var(--dim2);border:1px solid var(--line)}
+.linha-cfg{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 0;border-bottom:1px solid var(--line-2);font-size:12.5px}
+.linha-cfg:last-child{border-bottom:0}
+.linha-cfg .k{color:var(--dim);font-weight:700}
+.linha-cfg .v{font-weight:850;font-variant-numeric:tabular-nums}
+.sw{width:40px;height:23px;border-radius:var(--r-pill);background:var(--s3);position:relative;flex:none}
+.sw.on{background:rgba(130,186,38,.5)}
+.sw i{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff}
+.sw.on i{left:auto;right:2px}
+.custo{display:flex;gap:3px;align-items:flex-end;height:44px;margin-top:10px}
+.custo i{flex:1;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,var(--ia-a),rgba(124,107,245,.25))}
+
+/* tabelas do doc */
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:12.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}
+th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim2);font-weight:850}
+td b{color:var(--txt)}
+td code, .doc code{background:var(--s3);padding:1px 5px;border-radius:5px;font-size:11.5px}
+ul.lista{margin:12px 0 0 18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:90ch}
+ul.lista b{color:var(--txt)}
+.nota{border:1px solid var(--ia-line);background:linear-gradient(135deg,var(--ia-soft),transparent 60%),var(--s1);
+  border-radius:var(--r-md);padding:14px 15px;margin-top:16px;font-size:12.5px;line-height:1.6;color:var(--dim);max-width:96ch}
+.nota b{color:var(--txt)}
+.aviso{border:1px solid rgba(242,129,74,.4);background:rgba(242,129,74,.08);border-radius:var(--r-md);
+  padding:14px 15px;margin-top:16px;font-size:12.5px;line-height:1.6;color:var(--dim);max-width:96ch}
+.aviso b{color:var(--txt)}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<h1>O plano de treino ganha um construtor <span class="tag ia">com IA</span></h1>
+<p class="lede">
+  Protótipo de <b>30/jul/2026</b>, depois da frente Treino V2 (T1–T5) estar no ar. Ele responde a
+  um incômodo concreto: <i>“achei o criar treino. Está totalmente apagado, e faltando recursos.”</i>
+  A tinta do botão é o menor dos problemas — o problema é que <b>o app não tem um construtor de
+  plano</b>, tem um formulário de treino avulso. Aqui está a proposta: o plano passa a ser a
+  unidade, a IA propõe o plano inteiro e o atleta <b>aprova</b>, e a tela de treino avulso é
+  revisada para o que ela é de verdade (a exceção, não a porta).
+  <br><br>
+  <b>Só corrida</b>, por decisão dele. As perguntas e as regras de progressão abaixo saem de
+  material atual sobre plano de corrida — e cada regra vira <b>teste</b>, não confiança no prompt.
+</p>
+
+<h2><span class="n">1</span>O que está errado hoje <span class="tag bad">6 achados no código</span></h2>
+<div class="diag">
+  <div class="dcard">
+    <div class="k">a unidade</div>
+    <div class="v">O app cria treino, não plano</div>
+    <div class="d">Cada submit de <code>/treino/criar/</code> cria <b>um</b> <code>TreinoPrescrito</code>.
+      O <code>Plano</code> existe no banco (tem título, <code>ativo</code>, <code>evento_alvo</code>),
+      mas <b>nenhuma tela o monta</b>: ele nasce implícito, chamado “Meus treinos”, no primeiro treino.</div>
+  </div>
+  <div class="dcard">
+    <div class="k">a porta</div>
+    <div class="v">Botão fantasma no pé da tela</div>
+    <div class="d">“Criar treino” é <code>.btn-ghost</code> em largura cheia, depois de dois
+      acordeões. É a <b>única entrada</b> de quem não tem treinador — e a única coisa que o
+      distingue de um botão desabilitado é o texto.</div>
+  </div>
+  <div class="dcard">
+    <div class="k">às cegas</div>
+    <div class="v">A recorrência gera sem mostrar</div>
+    <div class="d">Ligar “Repete” cria N treinos e você descobre o que gerou <b>depois</b>, numa
+      mensagem “6 treinos criados”. Nenhum preview, nenhuma data à vista antes de gravar.</div>
+  </div>
+  <div class="dcard">
+    <div class="k">carga</div>
+    <div class="v">7 campos antes da 1ª decisão</div>
+    <div class="d">Esporte, <b>8 chips de tipo</b>, título, data, descrição, alvos e recorrência
+      chegam juntos — antes de você ter dito o que quer treinar. É o oposto de revelar o próximo
+      campo quando ele passa a importar.</div>
+  </div>
+  <div class="dcard">
+    <div class="k">desperdício</div>
+    <div class="v">Pergunta o que já sabe</div>
+    <div class="d">O app já tem seu volume das últimas semanas, seu longão, seus dias, sua meta,
+      <b>a prova em que você se inscreveu</b> e o <b>tempo da sua última prova</b>. A tela pede
+      tudo em branco, como se fosse a primeira vez.</div>
+  </div>
+  <div class="dcard">
+    <div class="k">treinador</div>
+    <div class="v">Um form por treino, por aluno</div>
+    <div class="d">Prescrever uma semana para 4 alunos são <b>~16 submits</b>. Não há biblioteca,
+      não há “copiar semana”, não há template — o que a pesquisa aponta como <i>o</i> ganho de
+      tempo do lado do coach.</div>
+  </div>
+</div>
+
+<h2><span class="n">2</span>A tese</h2>
+<p class="sub">
+  <b>O plano é a unidade, e a primeira versão dele não é digitada: é aprovada.</b> Três movimentos:
+</p>
+<ul class="lista">
+  <li><b>Pergunta que o app pode responder não se faz.</b> Ele já sabe seu volume, seu longão,
+    seus dias, sua prova e seu tempo de prova. O construtor <b>mostra o que sabe</b> e pede
+    confirmação; só pergunta de verdade o que não tem como saber (o alvo, o limite do corpo).</li>
+  <li><b>Uma pergunta por tela, e o preview antes do commit.</b> É o que a literatura de formulário
+    aponta e o que a Runna faz: reunir os dados, montar o plano e <b>mostrar o plano inteiro</b>
+    antes de qualquer “começar”.</li>
+  <li><b>A IA propõe em indigo, o app confirma em verde.</b> A proposta é da IA (borda em degradê,
+    faísca, assinatura); o <b>Aprovar</b> é ação do app, e vem no gradiente da marca. Ninguém
+    aprova a própria proposta — nem a IA.</li>
+</ul>
+
+<div class="nota">
+  <b>O que a pesquisa mudou no desenho.</b> O gargalo dos geradores de plano por IA hoje
+  <b>não é gerar — é entregar</b>: eles devolvem <i>texto</i>, e a plataforma precisa de dado
+  estruturado; o custo real relatado é <b>digitar 60–100 treinos</b> no calendário à mão. Como a
+  Nexx já tem <code>Plano</code> + <code>TreinoPrescrito</code> + <code>SerieTreino</code>, a IA
+  aqui devolve <b>JSON que vira semana no banco</b> num toque. É a diferença entre a nossa proposta
+  e pedir um plano a um chat: não é a qualidade do texto, é o <b>aterrissar</b>.
+</div>
+
+<h2><span class="n">3</span>As perguntas — quantas, e por quê <span class="tag good">5 telas, 2 delas só confirmam</span></h2>
+<p class="sub">
+  Referências atuais pedem, no mínimo: <b>distância-alvo, data, dias por semana, volume atual,
+  longão atual, uma referência de ritmo</b> (um tempo de prova recente já basta — é o que alimenta
+  o modelo de paces) e <b>alguma triagem de risco</b> (iniciante, volta de lesão). Aplicativos
+  reais pedem de 4 (Runna: nível, volume, dias, prova) a 6 (idade e experiência incluídos).
+  <br><br>
+  Como o app já responde metade, sobram <b>5 telas</b> — e duas delas são <i>confirmação</i>, não
+  digitação:
+</p>
+<table>
+  <tr><th>#</th><th>A pergunta</th><th>Por que ela existe</th><th>De onde vem o padrão</th></tr>
+  <tr><td><b>1</b></td><td><b>Qual é o alvo?</b> a prova em que você já está inscrito · outra prova do calendário · uma distância sem prova · só constância</td>
+      <td>Define o <b>horizonte</b> (nº de semanas) e a forma da curva. Sem alvo não há periodização — só uma pilha de treinos.</td>
+      <td>Nossa: a prova sai do <b>calendário da cidade</b>, que é o que só a Nexx tem. As outras opções copiam o menu de tipos de plano da Runna.</td></tr>
+  <tr><td><b>2</b></td><td><b>Quantos dias, e quais?</b> (com o <b>dia do longão</b> marcado)</td>
+      <td>É a restrição mais dura da vida real. O dia do longão muda a estrutura da semana inteira.</td>
+      <td>Runna pergunta “corridas por semana” e dias preferidos; nós já temos a <b>meta em dias</b> e o histórico de quais dias ele treina.</td></tr>
+  <tr><td><b>3</b></td><td><b>De onde você parte?</b> volume/semana e longão atual — <b>pré-preenchidos</b></td>
+      <td>É o que fixa o <b>teto de progressão</b>. Chutar aqui é a origem da lesão.</td>
+      <td>Calculado das <b>últimas 4 semanas</b> de atividade. Sem histórico, cai em 3 faixas de nível (o fallback da Runna).</td></tr>
+  <tr><td><b>4</b></td><td><b>Referência de ritmo</b> — o tempo da sua última prova, se houver <span class="opc">opcional</span></td>
+      <td>Um tempo de prova recente é o suficiente para derivar todos os ritmos de treino. Sem ele, o plano nasce por <b>esforço percebido</b>, não por pace.</td>
+      <td>O app já guarda <code>Resultado.tempo</code> das provas dele — a tela <b>oferece</b>, não pede.</td></tr>
+  <tr><td><b>5</b></td><td><b>Tem algo a respeitar?</b> voltando de pausa · incômodo/lesão · prefiro caminhar-e-correr · nada</td>
+      <td>A única pergunta de <b>segurança</b>. Muda teto, tipo de treino e a presença de caminhada.</td>
+      <td>Os geradores sinalizam salto agressivo, limitam o crescimento do longão e inserem <b>walk-run</b> para iniciante de verdade.</td></tr>
+</table>
+<div class="aviso">
+  <b>O que eu deliberadamente NÃO pergunto.</b> <b>Idade</b> (o app não tem data de nascimento, e
+  pedir uma só para o plano é campo novo em troca de pouco); <b>peso</b>, <b>FC de repouso</b> e
+  <b>zonas</b> (o guard rail do <code>BENCHMARK-TREINO.md</code> §1 vale: não brigar no dado de
+  treino sem sensor — prescrever por FC sem cinta é fingir precisão); e <b>“qual seu objetivo de
+  tempo”</b> na primeira versão, porque tempo-alvo agressivo é o jeito mais rápido de a IA montar
+  um plano lesivo para quem só quer terminar.
+</div>
+
+<h2><span class="n">4</span>As telas</h2>
+<p class="sub">Treze telas, na ordem do fluxo. <b>Os telefones rolam</b> — a 7 (a proposta) e a 10
+  (o treino avulso) têm mais conteúdo que a dobra, como teriam no celular.</p>
+
+<div class="telas">
+
+  <!-- ===================== TELA 1: a porta ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 1 · <b>a porta</b></div>
+    <div class="capd">O “Criar treino” fantasma vira <b>“Montar meu plano”</b>, e três portas com
+      pergunta diferente cada. A da IA leva a tinta em <b>dose baixa</b> — é tocável, e onde há
+      ação quem manda é a afordância (a régua da T4 lida ao contrário).</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Treino</div><div class="icon">☾</div></div>
+      <div class="scroll">
+        <div class="voltar">‹ Treino</div>
+        <div class="telahead">
+          <span class="eyebrow" style="color:var(--dim)">Plano de corrida</span>
+          <h1>Montar meu plano</h1>
+          <p class="sub">Como você quer montar as próximas semanas?</p>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="porta ia">
+            <span class="iamark"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B8CFF"/><stop offset="1" stop-color="#5FDCF0"/></linearGradient></defs><path d="M11.4 1.9c.2-.6 1-.6 1.2 0l1.6 6.2c.05.2.2.35.4.4l6.2 1.6c.6.2.6 1 0 1.2l-6.2 1.6c-.2.05-.35.2-.4.4l-1.6 6.2c-.2.6-1 .6-1.2 0l-1.6-6.2c-.05-.2-.2-.35-.4-.4l-6.2-1.6c-.6-.2-.6-1 0-1.2l6.2-1.6c.2-.05.35-.2.4-.4z" fill="url(#g1)"/><path d="M18.3 15.6c.1-.35.6-.35.7 0l.7 2.5c.03.12.12.2.24.24l2.5.7c.35.1.35.6 0 .7l-2.5.7c-.12.03-.2.12-.24.24l-.7 2.5c-.1.35-.6.35-.7 0l-.7-2.5c-.03-.12-.12-.2-.24-.24l-2.5-.7c-.35-.1-.35-.6 0-.7l2.5-.7c.12-.03.2-.12.24-.24z" fill="url(#g1)" opacity=".8"/></svg></span>
+            <span class="m">
+              <span class="t">A IA monta pra mim</span>
+              <span class="s">5 perguntas rápidas e ela propõe o plano inteiro, semana por semana. <b style="color:var(--ia-txt)">Você aprova antes de valer.</b></span>
+            </span>
+            <span class="chev">›</span>
+          </div>
+          <div class="porta">
+            <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+            <span class="m">
+              <span class="t">Eu monto do zero</span>
+              <span class="s">Escolho os dias e escrevo cada treino. Também dá pra editar depois de a IA montar.</span>
+            </span>
+            <span class="chev">›</span>
+          </div>
+          <div class="porta">
+            <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            <span class="m">
+              <span class="t">Só um treino</span>
+              <span class="s">Um treino avulso, para amanhã ou para hoje. Sem plano nenhum.</span>
+            </span>
+            <span class="chev">›</span>
+          </div>
+        </div>
+
+        <div class="rowhead"><span class="h">Você já tem</span></div>
+        <div class="card">
+          <div style="display:flex;gap:11px;align-items:center">
+            <div class="pdia" style="width:44px"><b>12</b><s>SEM</s></div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:800">Meia de Pedro Leopoldo</div>
+              <div class="dim" style="font-size:11.5px;margin-top:3px">Você está inscrito · 18/out</div>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="dim" style="font-size:11.5px;line-height:1.5">
+            Nas últimas 4 semanas: <b style="color:var(--txt)">18 km/semana</b>, longão de
+            <b style="color:var(--txt)">8 km</b>, 3 dias por semana.
+          </div>
+        </div>
+        <div class="card suave" style="margin-top:11px">
+          A IA usa isto como ponto de partida — você não precisa digitar de novo.
+        </div>
+      </div>
+      <div class="tabbar">
+        <div><div class="d"></div>Início</div><div><div class="d"></div>Eventos</div>
+        <div><div class="d"></div>Feed</div><div><div class="d"></div>Club</div>
+        <div class="on"><div class="d"></div>Treino</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 2: pergunta 1 ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 2 · <b>pergunta 1 de 5</b> — o alvo</div>
+    <div class="capd">Uma pergunta por tela. A <b>prova em que ele já está inscrito</b> vem primeiro
+      e pré-selecionada: é o que só a Nexx sabe, e ela já traz a data (logo, o número de semanas).</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Montar meu plano</div><div class="icon">✕</div></div>
+      <div class="scroll">
+        <div class="passos"><i class="on ia"></i><i></i><i></i><i></i><i></i></div>
+        <div class="telahead">
+          <span class="eyebrow" style="color:var(--ia-txt)">Pergunta 1 de 5</span>
+          <h1>Treinar para o quê?</h1>
+          <p class="sub">O alvo é o que dá forma às semanas — sem ele, é só uma pilha de treinos.</p>
+        </div>
+
+        <div class="opts" style="margin-top:16px">
+          <div class="opt on">
+            <span class="rd"></span>
+            <span class="m">
+              <span class="t">Meia de Pedro Leopoldo</span>
+              <span class="s">18/out · faltam 12 semanas · 21 km</span>
+            </span>
+            <span class="badge">inscrito</span>
+          </div>
+          <div class="opt">
+            <span class="rd"></span>
+            <span class="m">
+              <span class="t">Outra prova do calendário</span>
+              <span class="s">Escolher entre as 6 provas de corrida da cidade</span>
+            </span>
+            <span class="chev dim2">›</span>
+          </div>
+          <div class="opt">
+            <span class="rd"></span>
+            <span class="m">
+              <span class="t">Uma distância, sem prova</span>
+              <span class="s">5 km · 10 km · 21 km · 42 km — no seu tempo</span>
+            </span>
+          </div>
+          <div class="opt">
+            <span class="rd"></span>
+            <span class="m">
+              <span class="t">Só constância</span>
+              <span class="s">Sem alvo de distância. Manter o hábito e o volume.</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="card suave" style="margin-top:13px">
+          Escolhendo a prova, o plano termina <b style="color:var(--txt)">na semana dela</b> — com as
+          3 últimas semanas mais leves, do jeito que se chega inteiro no dia.
+        </div>
+      </div>
+      <div class="acaofixa"><div class="btn">Continuar</div></div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 3: pergunta 2 ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 3 · <b>pergunta 2 de 5</b> — os dias</div>
+    <div class="capd">Já vem marcado pela <b>meta</b> dele e pelos dias em que ele de fato treina.
+      O <b>longão</b> é um estado próprio do círculo (teal, a cor do horizonte), porque ele governa
+      a semana inteira.</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Montar meu plano</div><div class="icon">✕</div></div>
+      <div class="scroll">
+        <div class="passos"><i class="on ia"></i><i class="on ia"></i><i></i><i></i><i></i></div>
+        <div class="telahead">
+          <span class="eyebrow" style="color:var(--ia-txt)">Pergunta 2 de 5</span>
+          <h1>Quais dias você corre?</h1>
+          <p class="sub">Marquei o que você já vem fazendo. Mude o que quiser — é a restrição mais
+            dura do plano, e ela manda.</p>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="field" style="margin-top:0">
+            <label>Dias da semana <span class="dim2" style="font-weight:700;text-transform:none;letter-spacing:0">· 4 marcados</span></label>
+            <div class="dias">
+              <div class="dia"><div class="b">S</div><div class="r">seg</div></div>
+              <div class="dia on"><div class="b">T</div><div class="r">ter</div></div>
+              <div class="dia"><div class="b">Q</div><div class="r">qua</div></div>
+              <div class="dia on"><div class="b">Q</div><div class="r">qui</div></div>
+              <div class="dia on"><div class="b">S</div><div class="r">sex</div></div>
+              <div class="dia longao"><div class="b">S</div><div class="r">longão</div></div>
+              <div class="dia"><div class="b">D</div><div class="r">dom</div></div>
+            </div>
+            <div class="help">Toque de novo no dia para marcá-lo como <b style="color:var(--cap)">longão</b>.</div>
+          </div>
+          <div class="sep"></div>
+          <div class="dim" style="font-size:11.5px;line-height:1.5">
+            Sua meta hoje é <b style="color:var(--txt)">4 dias por semana</b>, e nas últimas 4 semanas
+            você treinou em média <b style="color:var(--txt)">3</b>. O plano usa 4 e sobe devagar.
+          </div>
+        </div>
+
+        <div class="card suave" style="margin-top:11px">
+          Um dia a mais no papel não vira um dia a mais na vida. Se 4 já está apertado, tire um —
+          plano cumprido vale mais que plano bonito.
+        </div>
+      </div>
+      <div class="acaofixa"><div class="btn">Continuar</div></div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 4: pergunta 3 ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 4 · <b>pergunta 3 de 5</b> — de onde parte</div>
+    <div class="capd">Aqui está o <b>“pergunta que o app pode responder não se faz”</b>: os dois
+      números que fixam o teto de progressão vêm <b>calculados</b> das últimas 4 semanas. A tela
+      pede confirmação, não digitação.</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Montar meu plano</div><div class="icon">✕</div></div>
+      <div class="scroll">
+        <div class="passos"><i class="on ia"></i><i class="on ia"></i><i class="on ia"></i><i></i><i></i></div>
+        <div class="telahead">
+          <span class="eyebrow" style="color:var(--ia-txt)">Pergunta 3 de 5</span>
+          <h1>Confirma de onde você parte?</h1>
+          <p class="sub">Tirei das suas últimas 4 semanas. É isto que decide o quanto o plano pode
+            subir por semana.</p>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="field" style="margin-top:0">
+            <label>Volume por semana</label>
+            <input class="input num" value="18 km" readonly>
+            <div class="help">Média das últimas 4 semanas · 12, 16, 21 e 18 km</div>
+          </div>
+          <div class="field">
+            <label>Seu longão de hoje</label>
+            <input class="input num" value="8 km" readonly>
+            <div class="help">Sua maior corrida no período — 8,2 km em 28/jul</div>
+          </div>
+          <div class="sep"></div>
+          <div class="dim" style="font-size:11.5px;line-height:1.55">
+            Está errado? <b style="color:var(--acao)">Ajustar à mão ›</b> — se você correu fora do
+            app nesse período, o número aqui está por baixo.
+          </div>
+        </div>
+
+        <div class="card suave" style="margin-top:11px">
+          Sem histórico nenhum, esta tela vira <b style="color:var(--txt)">três faixas</b>
+          (“começando agora”, “corro às vezes”, “tenho base”) — nunca um campo vazio pedindo um
+          número que a pessoa não sabe.
+        </div>
+      </div>
+      <div class="acaofixa"><div class="btn">Continuar</div></div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 5: perguntas 4 e 5 ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 5 · <b>perguntas 4 e 5</b> — ritmo e limite</div>
+    <div class="capd">A referência de ritmo é <b>oferecida</b> (o app tem o resultado da prova dele),
+      e a pergunta de segurança é a última — a única que muda o plano por precaução, não por
+      preferência.</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Montar meu plano</div><div class="icon">✕</div></div>
+      <div class="scroll">
+        <div class="passos"><i class="on ia"></i><i class="on ia"></i><i class="on ia"></i><i class="on ia"></i><i></i></div>
+        <div class="telahead">
+          <span class="eyebrow" style="color:var(--ia-txt)">Pergunta 4 de 5</span>
+          <h1>Uso este tempo como referência?</h1>
+        </div>
+        <div class="opts" style="margin-top:14px">
+          <div class="opt on">
+            <span class="rd"></span>
+            <span class="m">
+              <span class="t">10 km em 52:10</span>
+              <span class="s">Corrida de Aniversário · 15/jun · seu resultado no app</span>
+            </span>
+          </div>
+          <div class="opt">
+            <span class="rd"></span>
+            <span class="m">
+              <span class="t">Informar outro tempo</span>
+              <span class="s">De qualquer distância, de até um ano atrás</span>
+            </span>
+          </div>
+          <div class="opt">
+            <span class="rd"></span>
+            <span class="m">
+              <span class="t">Não sei / prefiro não usar</span>
+              <span class="s">O plano vem por <b>esforço</b> (leve, moderado, forte), sem ritmo alvo</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="rowhead" style="margin-top:20px"><span class="h">Pergunta 5 de 5</span></div>
+        <div class="telahead"><h1 style="font-size:19px">Tem algo a respeitar?</h1></div>
+        <div class="chips" style="margin-top:12px">
+          <span class="chip on">Nada, estou bem</span>
+          <span class="chip">Voltando de pausa</span>
+          <span class="chip">Incômodo/lesão</span>
+          <span class="chip">Prefiro caminhar e correr</span>
+        </div>
+        <div class="card suave" style="margin-top:13px">
+          Isto não é diagnóstico: muda o <b style="color:var(--txt)">teto de volume</b>, a presença de
+          caminhada e o quanto o plano acelera. Dor que não passa é conversa com gente, não com app.
+        </div>
+      </div>
+      <div class="acaofixa">
+        <div class="btn" style="background:var(--ia)">Montar meu plano</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 6: a IA montando ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 6 · <b>a espera</b></div>
+    <div class="capd">Montar 12 semanas leva mais que ler um print. A espera <b>mostra o que está
+      acontecendo</b> em passos verdadeiros — e se estourar o teto do servidor, o plano chega pelo
+      <b>sino</b> em vez de morrer na tela (ver §6).</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Montar meu plano</div><div class="icon">✕</div></div>
+      <div class="scroll">
+        <div class="montando">
+          <div class="pulso">
+            <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B8CFF"/><stop offset="1" stop-color="#5FDCF0"/></linearGradient></defs><path d="M11.4 1.9c.2-.6 1-.6 1.2 0l1.6 6.2c.05.2.2.35.4.4l6.2 1.6c.6.2.6 1 0 1.2l-6.2 1.6c-.2.05-.35.2-.4.4l-1.6 6.2c-.2.6-1 .6-1.2 0l-1.6-6.2c-.05-.2-.2-.35-.4-.4l-6.2-1.6c-.6-.2-.6-1 0-1.2l6.2-1.6c.2-.05.35-.2.4-.4z" fill="url(#g2)"/><path d="M18.3 15.6c.1-.35.6-.35.7 0l.7 2.5c.03.12.12.2.24.24l2.5.7c.35.1.35.6 0 .7l-2.5.7c-.12.03-.2.12-.24.24l-.7 2.5c-.1.35-.6.35-.7 0l-.7-2.5c-.03-.12-.12-.2-.24-.24l-2.5-.7c-.35-.1-.35-.6 0-.7l2.5-.7c.12-.03.2-.12.24-.24z" fill="url(#g2)" opacity=".8"/></svg>
+          </div>
+          <div class="t">Montando suas 12 semanas</div>
+          <div class="s">Uns 20 segundos. Nada foi gravado ainda — no fim você confere e aprova.</div>
+          <div class="passinhos">
+            <div class="passinho ok"><span class="c">✓</span> 18 km/semana, longão de 8 km</div>
+            <div class="passinho ok"><span class="c">✓</span> 12 semanas até a Meia, 4 dias</div>
+            <div class="passinho agora"><span class="c">·</span> Distribuindo os blocos e o taper</div>
+            <div class="passinho"><span class="c">·</span> Conferindo a régua de segurança</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 7: A PROPOSTA (a peça central) ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 7 · <b>a proposta</b> <span class="tag ia">a peça central</span></div>
+    <div class="capd">O plano inteiro <b>antes de existir</b>: a curva das 12 semanas, os blocos, a
+      semana 1 dia a dia e a <b>régua de segurança visível</b>. A IA assina a borda; o
+      <b>Aprovar</b> é do app, no gradiente da marca.</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Seu plano</div><div class="icon">✕</div></div>
+      <div class="scroll" style="padding-bottom:96px">
+        <div class="proposta" style="margin-top:4px">
+          <div class="in">
+            <div class="cab">
+              <div class="l">
+                <span class="iamark g"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B8CFF"/><stop offset="1" stop-color="#5FDCF0"/></linearGradient></defs><path d="M11.4 1.9c.2-.6 1-.6 1.2 0l1.6 6.2c.05.2.2.35.4.4l6.2 1.6c.6.2.6 1 0 1.2l-6.2 1.6c-.2.05-.35.2-.4.4l-1.6 6.2c-.2.6-1 .6-1.2 0l-1.6-6.2c-.05-.2-.2-.35-.4-.4l-6.2-1.6c-.6-.2-.6-1 0-1.2l6.2-1.6c.2-.05.35-.2.4-.4z" fill="url(#g3)"/><path d="M18.3 15.6c.1-.35.6-.35.7 0l.7 2.5c.03.12.12.2.24.24l2.5.7c.35.1.35.6 0 .7l-2.5.7c-.12.03-.2.12-.24.24l-.7 2.5c-.1.35-.6.35-.7 0l-.7-2.5c-.03-.12-.12-.2-.24-.24l-2.5-.7c-.35-.1-.35-.6 0-.7l2.5-.7c.12-.03.2-.12.24-.24z" fill="url(#g3)" opacity=".8"/></svg></span>
+                <div>
+                  <h3>12 semanas até a Meia</h3>
+                  <div class="s">4 dias por semana · de 18 a 34 km/semana · longão chega a 18 km</div>
+                  <span class="cred">Plano sugerido por IA</span>
+                </div>
+              </div>
+            </div>
+            <div class="corpo">
+              <div class="curva">
+                <i class="on" style="height:42%"></i><i style="height:48%"></i><i style="height:54%"></i>
+                <i class="rec" style="height:38%"></i><i style="height:60%"></i><i style="height:66%"></i>
+                <i style="height:72%"></i><i class="rec" style="height:48%"></i><i style="height:84%"></i>
+                <i class="pico" style="height:100%"></i><i class="taper" style="height:62%"></i><i class="taper" style="height:34%"></i>
+              </div>
+              <div class="blocos">
+                <span style="flex:4">base</span><span style="flex:4">construção</span>
+                <span style="flex:2">pico</span><span style="flex:2">taper</span>
+              </div>
+              <div class="semrot">
+                <span>S1</span><span></span><span></span><span>S4</span><span></span><span></span>
+                <span></span><span>S8</span><span></span><span>S10</span><span></span><span>prova</span>
+              </div>
+              <div class="sep"></div>
+              <div class="regra"><span class="ok">✓</span><span>Sobe <b>no máximo 10%</b> por semana, e o longão nunca cresce mais que <b>2 km</b> de uma vez.</span></div>
+              <div class="regra"><span class="ok">✓</span><span><b>Semanas 4 e 8 são de recuperação</b> — volume cai, o corpo absorve.</span></div>
+              <div class="regra"><span class="ok">✓</span><span><b>3 semanas de taper</b>: o volume cai até ~45% do pico, a intensidade fica.</span></div>
+              <div class="regra"><span class="ok">✓</span><span><b>4 dos 4 dias em ritmo leve ou moderado</b> na base — só 1 treino forte por semana.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rowhead"><span class="h">Semana 1 · 18 km</span><span class="r">28/07 – 03/08</span></div>
+        <div class="card" style="padding:4px 15px">
+          <div class="plinha">
+            <div class="pdia"><b>29</b><s>TER</s></div>
+            <div class="m"><div class="t">Rodagem leve <span class="tipotag leve">leve</span></div>
+              <div class="s">5 km · conversa possível o tempo todo</div></div>
+          </div>
+          <div class="plinha">
+            <div class="pdia"><b>31</b><s>QUI</s></div>
+            <div class="m"><div class="t">Rodagem com trechos fortes <span class="tipotag forte">forte</span></div>
+              <div class="s">5 km · 6× 1 min forte, 2 min leve no meio</div></div>
+          </div>
+          <div class="plinha">
+            <div class="pdia"><b>01</b><s>SEX</s></div>
+            <div class="m"><div class="t">Rodagem leve <span class="tipotag leve">leve</span></div>
+              <div class="s">4 km · pernas soltas</div></div>
+          </div>
+          <div class="plinha">
+            <div class="pdia" style="border-color:var(--cap-line)"><b>02</b><s>SÁB</s></div>
+            <div class="m"><div class="t">Longão <span class="tipotag longo">longo</span></div>
+              <div class="s">8 km · o mesmo que você já faz, sem susto na 1ª semana</div></div>
+          </div>
+        </div>
+
+        <div class="acc"><span class="t">Semana 2 · 19 km</span><span class="c">4 treinos ›</span></div>
+        <div class="acc"><span class="t">Semana 3 · 21 km</span><span class="c">4 treinos ›</span></div>
+        <div class="acc" style="opacity:.75"><span class="t">Semana 4 · 16 km <span class="tipotag">recuperação</span></span><span class="c">3 treinos ›</span></div>
+      </div>
+      <div class="acaofixa">
+        <div style="display:flex;gap:9px">
+          <div class="btn ghost" style="flex:1">Ajustar</div>
+          <div class="btn" style="flex:1.6">Aprovar plano</div>
+        </div>
+        <div class="dim2" style="font-size:10.5px;text-align:center;margin-top:8px">
+          <b style="color:var(--ia-txt);font-weight:800">Nada foi gravado ainda.</b> Aprovando, os
+          46 treinos entram na sua aba Treino — e você pode mudar tudo depois.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 8: ajustar ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 8 · <b>ajustar antes de aprovar</b></div>
+    <div class="capd">Sem “refazer o plano”: os três ajustes que a pesquisa mostra serem os pedidos
+      de verdade — <b>menos dias</b>, <b>mais leve</b>, <b>outro dia de longão</b> — mexem no plano
+      inteiro e o preview se refaz na hora.</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Seu plano</div><div class="icon">✕</div></div>
+      <div class="scroll" style="filter:blur(1.5px);opacity:.5">
+        <div class="proposta" style="margin-top:4px"><div class="in"><div class="cab"><div class="l">
+          <span class="iamark g"></span>
+          <div><h3>12 semanas até a Meia</h3><div class="s">4 dias por semana · de 18 a 34 km/semana</div></div>
+        </div></div></div></div>
+      </div>
+      <div class="veu"></div>
+      <div class="folha">
+        <div class="puxa"></div>
+        <div style="font-size:16px;font-weight:850;letter-spacing:-.01em">Ajustar o plano</div>
+        <div class="dim" style="font-size:12px;margin-top:6px;line-height:1.5">
+          A IA refaz as 12 semanas com o ajuste — a régua de segurança continua valendo.
+        </div>
+
+        <div class="field">
+          <label>Dias por semana</label>
+          <div class="chips">
+            <span class="chip">3</span><span class="chip on">4</span><span class="chip">5</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Ritmo do plano</label>
+          <div class="chips">
+            <span class="chip">Mais leve</span><span class="chip on">Como está</span><span class="chip">Mais forte</span>
+          </div>
+          <div class="help">“Mais leve” corta o treino forte da semana e sobe menos por semana.</div>
+        </div>
+        <div class="field">
+          <label>Dia do longão</label>
+          <div class="dias">
+            <div class="dia"><div class="b">S</div><div class="r">seg</div></div>
+            <div class="dia"><div class="b">T</div><div class="r">ter</div></div>
+            <div class="dia"><div class="b">Q</div><div class="r">qua</div></div>
+            <div class="dia"><div class="b">Q</div><div class="r">qui</div></div>
+            <div class="dia"><div class="b">S</div><div class="r">sex</div></div>
+            <div class="dia longao"><div class="b">S</div><div class="r">sáb</div></div>
+            <div class="dia"><div class="b">D</div><div class="r">dom</div></div>
+          </div>
+        </div>
+        <div class="btn" style="margin-top:16px;background:var(--ia)">Refazer com estes ajustes</div>
+        <div class="dim2" style="font-size:11px;text-align:center;margin-top:10px">
+          Prefere mexer treino por treino? Aprove e edite depois — cada treino é editável na aba.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 9: depois de aprovado ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 9 · <b>depois de aprovado</b></div>
+    <div class="capd">O plano <b>desaparece como tela</b> e reaparece como o app de sempre: o herói
+      do dia, a régua da semana, o horizonte da prova. A <b>procedência</b> fica registrada numa
+      pílula — a mesma gramática do “Lido de print” da T5.</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Treino</div><div class="icon">☾</div></div>
+      <div class="scroll">
+        <div style="display:flex;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:4px;gap:3px;margin:2px 0 13px">
+          <div style="flex:1;text-align:center;padding:9px 0;border-radius:10px;background:var(--s3);font-size:13px;font-weight:800">Hoje</div>
+          <div style="flex:1;text-align:center;padding:9px 0;font-size:13px;font-weight:800;color:var(--dim)">Histórico</div>
+        </div>
+
+        <div class="card" style="border-color:rgba(130,186,38,.30);position:relative;overflow:hidden">
+          <span class="eyebrow">Hoje, quinta-feira</span>
+          <div style="font-size:19px;font-weight:850;letter-spacing:-.02em;margin-top:7px">Rodagem com trechos fortes</div>
+          <div style="display:flex;gap:6px;align-items:center;margin-top:8px">
+            <span class="tipotag forte">forte</span>
+            <span class="prov-ia">
+              <span class="iamark p"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B8CFF"/><stop offset="1" stop-color="#5FDCF0"/></linearGradient></defs><path d="M11.4 1.9c.2-.6 1-.6 1.2 0l1.6 6.2c.05.2.2.35.4.4l6.2 1.6c.6.2.6 1 0 1.2l-6.2 1.6c-.2.05-.35.2-.4.4l-1.6 6.2c-.2.6-1 .6-1.2 0l-1.6-6.2c-.05-.2-.2-.35-.4-.4l-6.2-1.6c-.6-.2-.6-1 0-1.2l6.2-1.6c.2-.05.35-.2.4-.4z" fill="url(#g4)"/></svg></span>
+              plano por IA
+            </span>
+          </div>
+          <div style="display:flex;gap:16px;margin-top:11px">
+            <div><b style="display:block;font-size:15px;font-weight:850">5 km</b><span class="dim" style="font-size:11.5px">alvo</span></div>
+            <div><b style="display:block;font-size:15px;font-weight:850">6× 1 min</b><span class="dim" style="font-size:11.5px">forte</span></div>
+          </div>
+          <div class="btn" style="margin-top:13px">Marcar feito</div>
+          <div class="sep"></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim)">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--cap);box-shadow:0 0 0 3px var(--cap-soft)"></span>
+            <span>Semana <b style="color:var(--cap)">1 de 12</b> rumo à Meia de Pedro Leopoldo</span>
+          </div>
+        </div>
+
+        <div class="rowhead"><span class="h">Sua semana</span><span class="r">28/07 – 03/08</span></div>
+        <div class="card">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between">
+            <div>
+              <div style="font-size:27px;font-weight:850;letter-spacing:-.03em;line-height:1">1 <s style="text-decoration:none;font-size:15px;color:var(--dim);font-weight:800">de 4 dias</s></div>
+              <div class="dim" style="font-size:11.5px;margin-top:5px;font-weight:650">Faltam 3 dias pra bater sua meta.</div>
+            </div>
+          </div>
+          <div class="dias" style="margin-top:14px">
+            <div class="dia"><div class="b" style="width:30px;height:30px"></div><div class="r">S</div></div>
+            <div class="dia on"><div class="b" style="width:30px;height:30px;background:var(--streak-chip);border-color:var(--streak-chip)">✓</div><div class="r">T</div></div>
+            <div class="dia"><div class="b" style="width:30px;height:30px"></div><div class="r">Q</div></div>
+            <div class="dia"><div class="b" style="width:30px;height:30px;border:1.5px solid var(--acao);background:rgba(130,186,38,.10)"></div><div class="r" style="color:var(--acao)">Q</div></div>
+            <div class="dia"><div class="b" style="width:30px;height:30px;border:1.5px dashed rgba(130,186,38,.55)"></div><div class="r">S</div></div>
+            <div class="dia"><div class="b" style="width:30px;height:30px;border:1.5px dashed rgba(130,186,38,.55)"></div><div class="r">S</div></div>
+            <div class="dia"><div class="b" style="width:30px;height:30px"></div><div class="r">D</div></div>
+          </div>
+        </div>
+
+        <div class="acc"><span class="t">Resto da semana</span><span class="c">3 planejados ›</span></div>
+        <div class="acc"><span class="t">Meu plano</span><span class="c">12 semanas · editar ›</span></div>
+      </div>
+      <div class="fab">+</div>
+      <div class="tabbar">
+        <div><div class="d"></div>Início</div><div><div class="d"></div>Eventos</div>
+        <div><div class="d"></div>Feed</div><div><div class="d"></div>Club</div>
+        <div class="on"><div class="d"></div>Treino</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 10: o treino avulso, revisado ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 10 · <b>o treino avulso, revisado</b></div>
+    <div class="capd">A tela que você chamou de defasada, refeita: <b>3 blocos em ordem de decisão</b>,
+      tipo com 4 chips (o resto atrás de “outros”), alvo com <b>sugestão</b> baseada no seu histórico
+      e — o principal — a recorrência <b>mostrando as datas</b> que vai criar.</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Treino</div><div class="icon">☾</div></div>
+      <div class="scroll" style="padding-bottom:96px">
+        <div class="voltar">‹ Montar meu plano</div>
+        <div class="telahead">
+          <span class="eyebrow" style="color:var(--dim)">Um treino</span>
+          <h1>Que treino é?</h1>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="field" style="margin-top:0">
+            <label>Tipo</label>
+            <div class="chips">
+              <span class="chip on sp">Rodagem</span><span class="chip">Longão</span>
+              <span class="chip">Intervalado</span><span class="chip">Ritmo</span>
+              <span class="chip dim2">outros ›</span>
+            </div>
+            <div class="help">Corrida está escolhida — é o seu único esporte com plano. Os tipos raros
+              (força, técnica, prova) ficam atrás de “outros”.</div>
+          </div>
+          <div class="field">
+            <label>Quando</label>
+            <div class="chips">
+              <span class="chip on">Hoje</span><span class="chip">Amanhã</span>
+              <span class="chip">Sábado</span><span class="chip">Outra data</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rowhead"><span class="h">O alvo <span class="opc">opcional</span></span></div>
+        <div class="card">
+          <div style="display:flex;gap:9px">
+            <div class="field" style="margin-top:0;flex:1">
+              <label>Distância</label>
+              <input class="input num" value="5,0 km">
+            </div>
+            <div class="field" style="margin-top:0;flex:1">
+              <label>Tempo</label>
+              <input class="input ph" value="—">
+            </div>
+          </div>
+          <div class="help" style="margin-top:9px">
+            Sugeri 5 km: é a sua rodagem mais comum. Seu longão hoje é 8 km.
+          </div>
+        </div>
+
+        <div class="rowhead"><span class="h">Repete? <span class="opc">opcional</span></span></div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:11px">
+            <div style="width:42px;height:24px;border-radius:var(--r-pill);background:rgba(130,186,38,.5);position:relative;flex:none">
+              <span style="position:absolute;right:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff"></span>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:800">Toda semana, terça e quinta</div>
+              <div class="dim" style="font-size:11px;margin-top:2px">Por 6 semanas</div>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="dim" style="font-size:11.5px;line-height:1.6">
+            Vou criar <b style="color:var(--txt)">12 treinos</b>:<br>
+            <span class="num">29/07 · 31/07 · 05/08 · 07/08 · 12/08 · 14/08</span> …
+            <b style="color:var(--acao)">ver todos ›</b>
+          </div>
+        </div>
+      </div>
+      <div class="acaofixa">
+        <div class="btn">Criar 12 treinos</div>
+        <div class="dim2" style="font-size:10.5px;text-align:center;margin-top:8px">
+          O botão diz o número: hoje ele diz só “Criar treino” e a surpresa vem depois.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 11: o treinador ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 11 · <b>o treinador</b> <span class="tag">fatia depois</span></div>
+    <div class="capd">O mesmo motor, do outro lado do vínculo — mas com <b>rótulo mais forte</b>
+      (a IA propôs para <i>outra pessoa</i>) e com as duas coisas que economizam o tempo dele:
+      <b>copiar semana</b> e <b>biblioteca</b>.</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Ana Clara</div><div class="icon">☾</div></div>
+      <div class="scroll">
+        <div class="voltar">‹ Meus alunos</div>
+        <div class="rowhead" style="margin-top:6px"><span class="h">Plano da Ana</span><span class="r">semana 2 de 12</span></div>
+
+        <div class="porta ia">
+          <span class="iamark"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 1.9c.2-.6 1-.6 1.2 0l1.6 6.2c.05.2.2.35.4.4l6.2 1.6c.6.2.6 1 0 1.2l-6.2 1.6c-.2.05-.35.2-.4.4l-1.6 6.2c-.2.6-1 .6-1.2 0l-1.6-6.2c-.05-.2-.2-.35-.4-.4l-6.2-1.6c-.6-.2-.6-1 0-1.2l6.2-1.6c.2-.05.35-.2.4-.4z" fill="url(#g1)"/></svg></span>
+          <span class="m">
+            <span class="t">Rascunhar as próximas 4 semanas</span>
+            <span class="s">A IA propõe, <b style="color:var(--ia-txt)">você revisa e assina</b>. O plano só chega pra Ana depois que você aprovar.</span>
+          </span>
+          <span class="chev">›</span>
+        </div>
+
+        <div class="porta">
+          <span class="ic">⧉</span>
+          <span class="m">
+            <span class="t">Copiar a semana passada</span>
+            <span class="s">Os 4 treinos de 21–27/07, com as datas adiantadas em 7 dias</span>
+          </span>
+          <span class="chev">›</span>
+        </div>
+        <div class="porta">
+          <span class="ic">☰</span>
+          <span class="m">
+            <span class="t">Da minha biblioteca</span>
+            <span class="s">8 treinos que você salvou · “Intervalado 6×1min”, “Longão 12 km”…</span>
+          </span>
+          <span class="chev">›</span>
+        </div>
+        <div class="porta">
+          <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          <span class="m">
+            <span class="t">Escrever um treino</span>
+            <span class="s">Do zero, como hoje</span>
+          </span>
+          <span class="chev">›</span>
+        </div>
+
+        <div class="card suave" style="margin-top:13px">
+          ⚠️ Prescrição por IA para <b style="color:var(--txt)">outra pessoa</b> exige assinatura de
+          gente: o rascunho nasce <b style="color:var(--txt)">invisível para a aluna</b> e só existe
+          depois do seu “assinar”. A pílula no treino dela diz que houve IA no meio — e diz que
+          <b style="color:var(--txt)">você</b> assinou.
+        </div>
+      </div>
+      <div class="tabbar">
+        <div><div class="d"></div>Início</div><div><div class="d"></div>Alunos</div>
+        <div><div class="d"></div>Eventos</div><div><div class="d"></div>Avisos</div>
+        <div class="on"><div class="d"></div>Treino</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 12: a recalibração ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 12 · <b>recalibrar</b> <span class="tag ia">novo</span></div>
+    <div class="capd">O plano deixa de ser um PDF vivo. Na virada da semana a IA compara
+      <b>planejado × cumprido</b> e propõe o reencaixe — com o <b>diff visível</b>, nunca um plano
+      novo do nada. Aparece no ritual de fechamento de semana que o app já tem.</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Treino</div><div class="icon">☾</div></div>
+      <div class="scroll">
+        <div class="proposta" style="margin-top:6px">
+          <div class="in">
+            <div class="cab">
+              <div class="l">
+                <span class="iamark"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 1.9c.2-.6 1-.6 1.2 0l1.6 6.2c.05.2.2.35.4.4l6.2 1.6c.6.2.6 1 0 1.2l-6.2 1.6c-.2.05-.35.2-.4.4l-1.6 6.2c-.2.6-1 .6-1.2 0l-1.6-6.2c-.05-.2-.2-.35-.4-.4l-6.2-1.6c-.6-.2-.6-1 0-1.2l6.2-1.6c.2-.05.35-.2.4-.4z" fill="url(#g1)"/></svg></span>
+                <div>
+                  <h3 style="font-size:16px">A semana 3 pediu ajuste</h3>
+                  <div class="s">Você fez <b style="color:var(--txt)">2 de 4 dias</b> (12 km de 21 km).
+                    Antes de a semana 4 começar, dá pra reencaixar o que vem.</div>
+                  <span class="cred">Leitura da sua semana por IA</span>
+                </div>
+              </div>
+            </div>
+            <div class="corpo">
+              <div class="rowhead" style="margin:4px 0 0"><span class="h" style="font-size:12px">O que eu mudaria</span><span class="r">3 semanas</span></div>
+              <div class="diff">
+                <div class="dl desce"><span class="sem">Sem 4</span><span class="de">16 km</span><span class="ar">→</span><span class="pra">14 km</span><span class="dmarca">recuperação</span></div>
+                <div class="dl desce"><span class="sem">Sem 5</span><span class="de">23 km</span><span class="ar">→</span><span class="pra">18 km</span><span class="dmarca">longão 9 km</span></div>
+                <div class="dl desce"><span class="sem">Sem 6</span><span class="de">25 km</span><span class="ar">→</span><span class="pra">21 km</span></div>
+                <div class="dl igual"><span class="sem">Sem 7+</span><span class="de"></span><span class="pra" style="font-size:12px;font-weight:750;color:var(--dim)">sem mudança — a prova continua no mesmo dia</span></div>
+              </div>
+              <div class="sep"></div>
+              <div class="regra"><span class="ok">✓</span><span>A <b>prova não muda de data</b>: o taper continua nas 3 últimas semanas.</span></div>
+              <div class="regra"><span class="ok">✓</span><span>Nada do que <b>já passou</b> é reescrito — o histórico é seu, não do plano.</span></div>
+              <div style="display:flex;gap:9px;margin-top:14px">
+                <div class="btn ghost" style="flex:1">Manter como está</div>
+                <div class="btn" style="flex:1.4">Aplicar ajuste</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rowhead"><span class="h">Se fosse o contrário</span></div>
+        <div class="card">
+          <div style="display:flex;gap:11px;align-items:flex-start">
+            <span class="iamark" style="margin-top:2px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 1.9c.2-.6 1-.6 1.2 0l1.6 6.2c.05.2.2.35.4.4l6.2 1.6c.6.2.6 1 0 1.2l-6.2 1.6c-.2.05-.35.2-.4.4l-1.6 6.2c-.2.6-1 .6-1.2 0l-1.6-6.2c-.05-.2-.2-.35-.4-.4l-6.2-1.6c-.6-.2-.6-1 0-1.2l6.2-1.6c.2-.05.35-.2.4-.4z" fill="url(#g1)"/></svg></span>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:800;line-height:1.4">“Quatro de quatro, e o longão veio 2 km acima do alvo.”</div>
+              <div class="dim" style="font-size:11.5px;margin-top:6px;line-height:1.5">
+                Aí o ajuste <b style="color:var(--acao)">sobe</b> — respeitando o mesmo teto de 10%.
+                Cumprir demais não destrava plano agressivo; destrava <b style="color:var(--acao)">um
+                degrau</b>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card suave" style="margin-top:11px">
+          ⚠️ <b style="color:var(--txt)">Recalibrar não cobra.</b> Semana perdida não vira “você
+          falhou”: vira plano que caiba na sua vida. O texto nunca começa pela falta — é a mesma
+          régua P2 do engajamento que a frase da semana já segue.
+        </div>
+      </div>
+      <div class="tabbar">
+        <div><div class="d"></div>Início</div><div><div class="d"></div>Eventos</div>
+        <div><div class="d"></div>Feed</div><div><div class="d"></div>Club</div>
+        <div class="on"><div class="d"></div>Treino</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 13: o painel da IA ===================== -->
+  <div class="tela">
+    <div class="cap">Tela 13 · <b>o Painel da IA</b> <span class="tag ia">novo</span></div>
+    <div class="capd">Hoje a IA é <b>uma env var global</b>: tudo ou nada, e mexer em qualquer coisa
+      é deploy. Aqui ela ganha o mesmo tratamento que a economia de Coins já tem — configuração
+      <b>no banco</b>, editável pelo Painel, com custo à vista.</div>
+    <div class="phone">
+      <div class="appbar"><div class="ava"></div><div class="t">Painel · IA</div><div class="icon">☾</div></div>
+      <div class="scroll">
+        <div class="voltar">‹ Painel Nexx</div>
+
+        <div class="pnl">
+          <div class="h">Estado geral <span class="st on">ligada</span></div>
+          <div class="dim" style="font-size:11.5px;margin-top:8px;line-height:1.5">
+            Chave presente no ambiente. <b style="color:var(--txt)">A chave não aparece aqui e nunca
+            vai pro banco</b> — segredo só por env var.
+          </div>
+          <div class="linha-cfg" style="margin-top:10px">
+            <span class="k">Desligar tudo agora <span class="dim2">(kill switch)</span></span>
+            <span class="sw on"><i></i></span>
+          </div>
+        </div>
+
+        <div class="pnl">
+          <div class="h">Por recurso</div>
+          <div class="linha-cfg" style="margin-top:6px">
+            <span class="k">Frase da semana</span><span class="sw on"><i></i></span>
+          </div>
+          <div class="linha-cfg">
+            <span class="k">Leitura de print</span><span class="sw on"><i></i></span>
+          </div>
+          <div class="linha-cfg">
+            <span class="k">Montar plano</span><span class="sw on"><i></i></span>
+          </div>
+          <div class="linha-cfg">
+            <span class="k">Recalibrar plano</span><span class="sw"><i></i></span>
+          </div>
+          <div class="help">Hoje isto é impossível: <code style="background:var(--s3);padding:1px 4px;border-radius:4px">NEXX_IA=1</code> liga os quatro de uma vez.</div>
+        </div>
+
+        <div class="pnl">
+          <div class="h">Modelo e teto</div>
+          <div class="linha-cfg" style="margin-top:6px">
+            <span class="k">Texto</span><span class="v">haiku-4-5</span>
+          </div>
+          <div class="linha-cfg">
+            <span class="k">Visão (print)</span><span class="v">sonnet-5</span>
+          </div>
+          <div class="linha-cfg">
+            <span class="k">Plano</span><span class="v">sonnet-5</span>
+          </div>
+          <div class="linha-cfg">
+            <span class="k">Teto de chamadas por atleta/dia</span><span class="v">6</span>
+          </div>
+          <div class="linha-cfg">
+            <span class="k">Teto de planos por atleta/semana</span><span class="v">2</span>
+          </div>
+        </div>
+
+        <div class="pnl">
+          <div class="h">Custo do mês</div>
+          <div class="custo">
+            <i style="height:34%"></i><i style="height:41%"></i><i style="height:38%"></i>
+            <i style="height:52%"></i><i style="height:47%"></i><i style="height:63%"></i>
+            <i style="height:58%"></i><i style="height:71%"></i><i style="height:66%"></i>
+            <i style="height:84%"></i><i style="height:78%"></i><i style="height:100%"></i>
+          </div>
+          <div class="linha-cfg" style="margin-top:8px">
+            <span class="k">Chamadas em julho</span><span class="v">312</span>
+          </div>
+          <div class="linha-cfg">
+            <span class="k">Estimativa</span><span class="v">US$ 1,84</span>
+          </div>
+          <div class="help">Sem isto, o custo da IA só aparece na fatura — e a decisão de modelo
+            volta a ser palpite.</div>
+        </div>
+
+        <div class="pnl">
+          <div class="h">A voz <span class="st off">avançado</span></div>
+          <div class="dim" style="font-size:11.5px;margin-top:8px;line-height:1.55">
+            O prompt de sistema de cada recurso, editável — com <b style="color:var(--neg)">aviso</b>:
+            mexer nele <b style="color:var(--txt)">regenera as frases</b> da semana (ele entra no
+            hash da chave de idempotência).
+          </div>
+          <div style="display:flex;gap:9px;margin-top:12px">
+            <div class="btn ghost sm" style="flex:1">Ver as 6 últimas saídas</div>
+            <div class="btn sm" style="flex:1;background:var(--ia)">Testar agora</div>
+          </div>
+          <div class="help">“Testar agora” roda no atleta demo e mostra a saída crua — é o que
+            evita calibrar prompt no escuro.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /telas -->
+
+<h2><span class="n">5</span>A régua de segurança — o que trava em teste</h2>
+<p class="sub">
+  A parte que não pode depender de o prompt “ter entendido”. São invariantes do plano gerado:
+  se a IA devolver algo que viole qualquer uma, o app <b>recusa e refaz</b> (uma vez), e não mostra
+  proposta lesiva. As faixas vêm de material atual de treinamento de corrida — e o número em si é
+  <b>teto</b>, não meta.
+</p>
+<table>
+  <tr><th>Invariante</th><th>O que trava</th><th>Por que</th></tr>
+  <tr><td><b>Teto de volume por semana</b></td><td>Nenhuma semana sobe mais de <b>10%</b> sobre a anterior</td>
+      <td>É a regra mais citada do esporte, e mesmo quem a critica critica o <i>número fixo</i>, não a existência de um teto. Como teto, ela só impede o salto absurdo.</td></tr>
+  <tr><td><b>Teto do longão</b></td><td>O longão não cresce mais de <b>2 km</b> (ou 10%) de uma vez, e não passa de <b>~35%</b> do volume da semana</td>
+      <td>O longão é onde a lesão aparece; limitar o crescimento dele é mais importante que limitar o volume total.</td></tr>
+  <tr><td><b>Semana de recuperação</b></td><td>A cada <b>3 ou 4 semanas</b>, uma semana com volume menor que a anterior</td>
+      <td>Bloco sem semana de corte é o padrão que gera plano bonito no papel e abandono na semana 6.</td></tr>
+  <tr><td><b>Taper</b></td><td>Com prova como alvo: <b>3 semanas</b> caindo até <b>40–50%</b> do pico, mantendo algum estímulo forte</td>
+      <td>É o consenso do taper de prova longa; sem ele o “pico” cai no dia errado.</td></tr>
+  <tr><td><b>Distribuição de intensidade</b></td><td>No máximo <b>1 treino forte</b> por semana na base (2 no bloco de construção); o resto leve/moderado</td>
+      <td>O volume é majoritariamente fácil em qualquer plano sério. É também o que protege quem tem 4 dias e nenhuma cinta de FC.</td></tr>
+  <tr><td><b>Sem número inventado</b></td><td>Nenhum treino com pace/FC alvo se o atleta não deu referência de ritmo</td>
+      <td>A mesma régua do leitor de print da T5: sem dado, <b>sem número</b> — o treino vem por esforço percebido.</td></tr>
+  <tr><td><b>O passado é intocável</b></td><td>A recalibração só muda treino <b>futuro</b>; nenhuma semana já vivida é reescrita</td>
+      <td>O histórico é do atleta. Plano que reescreve o passado destrói a única prova de que ele treinou.</td></tr>
+  <tr><td><b>A data da prova é fixa</b></td><td>Recalibrar nunca move o alvo nem come o taper</td>
+      <td>Se o ajuste pudesse empurrar a prova, ele deixaria de ser ajuste e viraria outro plano.</td></tr>
+  <tr><td><b>Subir é de um degrau</b></td><td>Cumprir demais sobe <b>uma</b> faixa, respeitando o mesmo teto de 10%</td>
+      <td>Semana boa não é licença para plano agressivo — é a armadilha clássica de quem se sente bem na semana 3.</td></tr>
+</table>
+
+<h2><span class="n">6</span>O contrato de dados — por que isto não é “pedir plano ao chat”</h2>
+<p class="sub">
+  A IA <b>não escreve texto de plano</b>: ela devolve estrutura, e a estrutura vira as linhas que o
+  app já sabe exibir, marcar como feito, contar na régua da semana e pagar em Coins. É o
+  <i>aterrissar</i> que a pesquisa aponta como o gargalo dos geradores atuais.
+</p>
+<div class="nota">
+  <b>Entra:</b> alvo (prova + data ou distância), semanas disponíveis, dias da semana + dia do
+  longão, volume/semana e longão atuais, referência de ritmo (ou <code>null</code>), limitação
+  declarada, e o histórico resumido das últimas 4 semanas.<br>
+  <b>Sai:</b> <code>{semanas: [{n, bloco, volume_km, treinos: [{dia, tipo, titulo, km, descricao}]}]}</code>
+  — que o “Aprovar” transforma em <code>Plano</code> + N <code>TreinoPrescrito</code> numa
+  transação, com a procedência gravada.<br>
+  <b>Nunca sai daqui:</b> zona de FC, pace prescrito sem referência, conselho médico, diagnóstico.
+</div>
+<div class="aviso">
+  <b>A decisão de infraestrutura que a fatia precisa tomar.</b> Ler um print é <b>uma</b> chamada
+  curta e cabe no request (o <code>maxDuration: 60</code> da Vercel, como a T5 provou em 4,3 s).
+  Montar 12 semanas é resposta <b>muito maior</b> — pode passar de 30 s. Duas saídas honestas:
+  <b>(a)</b> gerar dentro do request e aceitar o risco de estourar, com a tela de espera; ou
+  <b>(b)</b> gerar <b>fora</b> do request e entregar pelo <b>sino</b> (“seu plano está pronto”),
+  que é o padrão que a frente de IA já usa para a frase da semana. Recomendo <b>(b) com
+  tentativa (a)</b>: tenta na hora, e se passar do teto, o plano chega pelo aviso — o atleta nunca
+  vê erro, e o trabalho não se perde.
+</div>
+
+<h2><span class="n">7</span>Recalibrar — o plano deixa de ser um PDF vivo <span class="tag ia">pedido dele</span></h2>
+<p class="sub">
+  <i>“A IA vai analisando seu treino e, caso você não cumpra ou cumpra demais, ela te dá novos
+  insights e altera de acordo.”</i> Isto <b>inverte</b> uma recomendação que eu tinha escrito
+  (§11): eu tinha posto plano adaptativo como “fica pra depois do sensor”. Ele tem razão, e o
+  motivo é preciso: <b>adaptar por aderência não precisa de sensor.</b> O que precisaria de
+  wearable é adaptar por <i>fisiologia</i> (carga interna, FC de repouso, HRV). Aderência é dado
+  que o app já tem em casa.
+</p>
+<table>
+  <tr><th>Já temos hoje</th><th>Ainda não temos</th></tr>
+  <tr>
+    <td>Dias com treino, treinos <b>feitos × planejados</b>, km e minutos por semana,
+      <b>RPE 1–5</b> e a nota do atleta em cada treino, o <b>fechamento de semana</b> (o ritual da
+      fatia 7), a atividade lida de print e a do Strava.</td>
+    <td>Carga interna, HRV, FC de repouso, sono. Ou seja: <b>o plano recalibra pelo que você fez,
+      não pelo que seu corpo respondeu</b> — e a tela tem que dizer isso, em vez de fingir
+      fisiologia.</td>
+  </tr>
+</table>
+<ul class="lista">
+  <li><b>Quando roda:</b> na <b>virada da semana</b>, pendurado no batimento diário das 9h que já
+    gera a frase da semana (o Hobby só permite 2 crons, e os 2 slots já estão em uso). Ou seja:
+    zero infraestrutura nova.</li>
+  <li><b>O que a IA vê:</b> planejado × cumprido das últimas 2–3 semanas, o RPE médio, e o que
+    falta até a prova. Nada mais — quanto menos ela vê, menos ela inventa.</li>
+  <li><b>O que ela devolve:</b> um <b>diff</b> (semana → volume novo), não um plano novo. É o que
+    torna a proposta legível em 5 segundos e reversível.</li>
+  <li><b>Dois sentidos:</b> não cumpriu → reencaixa <b>para baixo</b>, sem cobrar; cumpriu demais →
+    sobe <b>um degrau</b>, com o teto valendo.</li>
+  <li><b>Quem confirma:</b> mudança de <b>forma</b> (volume, dias) é proposta e o atleta aplica;
+    <b>remanejar um treino perdido de dia</b> pode ser automático com aviso — mover é reversível e
+    não muda a carga. Ver D7.</li>
+  <li><b>O tom:</b> a régua P2 do <code>ENGAJAMENTO.md</code> continua — a frase nunca começa pela
+    falta. “Semana em branco, mas…” é proibido lá e aqui.</li>
+</ul>
+<div class="nota">
+  <b>Por que isso fecha o ciclo da frente de IA.</b> Hoje a IA <b>lê</b> (a frase da semana) e
+  <b>transcreve</b> (o print). Faltava a IA <b>propor</b>. Com a recalibração, a mesma frase que
+  hoje comenta a semana passa a vir com uma ação do lado — e a ação é sempre <b>sua</b>, porque o
+  botão é seu. É a diferença entre um app que observa e um treinador que acompanha.
+</div>
+
+<h2><span class="n">8</span>O Painel da IA — configurar sem deploy <span class="tag ia">pedido dele</span></h2>
+<p class="sub">
+  Hoje a IA é <b>uma env var global</b>: <code>NEXX_IA=1</code> liga tudo de uma vez, o modelo é
+  outra env var, e qualquer mudança exige deploy (e um deploy no Hobby custa build, que é
+  racionado). Pior: <b>o custo não aparece em lugar nenhum</b> — só na fatura.
+  <br><br>
+  O caminho certo já existe no app e tem PDR: a <b>economia de Coins</b> é editável sem deploy
+  (<code>ConfiguracaoEconomia</code>, um registro único no banco com <code>atual()</code>, exposto
+  no admin). A IA ganha o mesmo padrão — <code>ConfiguracaoIA</code> —, e o Painel Nexx ganha
+  <code>/nexx/ia/</code>.
+</p>
+<table>
+  <tr><th>Bloco</th><th>O que dá pra fazer sem deploy</th><th>Por que importa</th></tr>
+  <tr><td><b>Estado</b></td><td><b>Kill switch</b> geral, mais forte que a env var</td>
+      <td>Se a IA começar a falar besteira num sábado, desligar não pode depender de um deploy.</td></tr>
+  <tr><td><b>Por recurso</b></td><td>Ligar/desligar <b>cada</b> um: frase · print · plano · recalibração</td>
+      <td>Hoje é tudo-ou-nada. Dá pra ligar o print em PROD e deixar o plano só no DEV, por exemplo.</td></tr>
+  <tr><td><b>Modelo e teto</b></td><td>Modelo por tarefa, <code>max_tokens</code>, teto de chamadas por atleta/dia e de planos por semana</td>
+      <td>Teto por atleta é o freio de custo que hoje não existe — e o que impede uma conta de gerar 40 planos.</td></tr>
+  <tr><td><b>Custo</b></td><td>Chamadas do mês por recurso e estimativa em US$</td>
+      <td>Sem isto a escolha de modelo volta a ser palpite. Foi <b>medição</b> que elegeu o Haiku.</td></tr>
+  <tr><td><b>A voz</b></td><td>O prompt de sistema de cada recurso, com <b>“testar agora”</b> e as últimas saídas</td>
+      <td>Calibrar voz é ler saída. ⚠️ Mexer no prompt da frase <b>regenera</b> as frases (ele entra no hash da chave).</td></tr>
+</table>
+<div class="aviso">
+  <b>Três guard rails do painel.</b> <b>(1)</b> A <code>ANTHROPIC_API_KEY</code> <b>nunca</b> vai
+  para o banco nem para a tela — segredo só por env var, e o painel só diz “presente/ausente”.
+  <b>(2)</b> Desligar no painel tem que <b>vencer</b> a env var (kill switch de verdade), e ligar
+  no painel <b>não</b> pode driblar a ausência de chave. <b>(3)</b> A tela é
+  <code>nexx_required</code>, como o resto do Painel — e toda alteração fica no log, porque mudar
+  a voz da IA é mudar o que o app diz a todos.
+</div>
+
+<h2><span class="n">9</span>As decisões que preciso de você</h2>
+<table>
+  <tr><th>#</th><th>Decisão</th><th>Minha recomendação</th></tr>
+  <tr><td><b>D1</b></td><td>A porta principal do plano é a <b>da IA</b> ou a manual?</td>
+      <td><b>A da IA</b>, em cima e com a tinta dela. Quem quer montar à mão desce um item; quem não sabe começar — a maioria — recebe uma proposta em vez de um formulário vazio.</td></tr>
+  <tr><td><b>D2</b></td><td>Aprovar cria <b>as 12 semanas</b> de uma vez, ou só o bloco atual?</td>
+      <td><b>Tudo de uma vez.</b> O motor de recorrência já cria N treinos, e ver o plano inteiro é o que dá horizonte. Editar depois é barato; “vou te mandando por semana” é o que o app já faz de ruim.</td></tr>
+  <tr><td><b>D3</b></td><td>O plano da IA fica <b>marcado</b> como tal para sempre?</td>
+      <td><b>Sim</b>, no plano (não em cada treino): uma pílula discreta no cabeçalho do plano e no herói. É a mesma régua da T5 — quem assina precisa ter escrito.</td></tr>
+  <tr><td><b>D4</b></td><td>Quem estreia: <b>atleta</b> ou treinador?</td>
+      <td><b>Atleta.</b> A maioria não tem treinador, e é ativação. O treinador ganha o mesmo motor depois, com “assinar” obrigatório (tela 11).</td></tr>
+  <tr><td><b>D5</b></td><td>Gerar <b>dentro</b> ou <b>fora</b> do request?</td>
+      <td>Tentar dentro, cair para o <b>sino</b> se estourar (ver §6). É a única saída que não mostra erro nem perde trabalho.</td></tr>
+  <tr><td><b>D6</b></td><td>O “só constância” (sem prova nem distância) entra na 1ª fatia?</td>
+      <td><b>Entra</b> — é o caso de quem só quer manter o hábito, e é o mais simples de gerar (nem taper, nem pico). Cortá-lo deixaria de fora exatamente quem mais precisa de plano.</td></tr>
+  <tr><td><b>D7</b></td><td>A recalibração <b>aplica sozinha</b> ou pede um toque?</td>
+      <td><b>Depende do que muda.</b> Mudança de forma (volume, dias, longão) é <b>proposta</b> — o plano é um acordo, e mexer nele sem pedir quebra o acordo. <b>Remanejar de dia</b> um treino perdido pode ser automático com aviso: é reversível e não muda a carga.</td></tr>
+  <tr><td><b>D8</b></td><td>O Painel da IA entra <b>antes</b> ou <b>depois</b> do construtor?</td>
+      <td><b>Antes</b> da recalibração, depois do construtor. Sem o painel, cada mudança de prompt ou de modelo é um deploy — e a recalibração é justo a fatia que vai pedir muita calibragem de voz. O <b>kill switch</b> sozinho já justifica.</td></tr>
+</table>
+
+<h2><span class="n">10</span>A ordem que eu proporia</h2>
+<table>
+  <tr><th>Fatia</th><th>O que entra</th><th>Migração</th></tr>
+  <tr><td><b>P1</b></td><td><b>O construtor</b> (telas 1–5 e 10): as portas, as 5 perguntas, o preview, e a tela de treino avulso revisada. <b>Sem IA nenhuma</b> — o plano é montado pelas respostas, com a régua de segurança em código. Já entrega valor e conserta o botão apagado.</td><td>sim (o plano ganha alvo/estrutura)</td></tr>
+  <tr><td><b>P2</b></td><td><b>A IA propõe</b> (telas 6–9): <code>ia.plano()</code> com saída estruturada, a proposta, o ajuste, a procedência. Herda a régua da P1 como <b>validação</b> da saída.</td><td>talvez (marca de procedência no plano)</td></tr>
+  <tr><td><b>P3</b></td><td><b>O Painel da IA</b> (tela 13): <code>ConfiguracaoIA</code> + <code>/nexx/ia/</code> + custo. Destrava calibrar sem deploy.</td><td>sim (o modelo de config)</td></tr>
+  <tr><td><b>P4</b></td><td><b>Recalibrar</b> (tela 12): o diff na virada da semana, nos dois sentidos, pendurado no cron das 9h.</td><td>não</td></tr>
+  <tr><td><b>P5</b></td><td><b>O treinador</b> (tela 11): rascunho por IA com assinatura obrigatória, copiar semana, biblioteca.</td><td>sim (a biblioteca)</td></tr>
+</table>
+<p class="sub" style="margin-top:12px">
+  ⚠️ <b>A P1 vem antes da IA de propósito.</b> Se a régua de segurança nascer em código, a IA da P2
+  tem contra o que ser validada — e o app continua montando plano mesmo com a IA desligada, que é
+  a regra fixa da frente de IA (nasce desligada, e o caminho sem ela funciona).
+</p>
+
+<h2><span class="n">11</span>O que este protótipo NÃO propõe</h2>
+<ul class="lista">
+  <li><b>Ajuste por fisiologia</b> — carga interna, HRV, FC de repouso, sono. O ajuste do §7 é por
+    <b>aderência</b>, que é dado que já temos; fingir leitura de corpo sem sensor seria o mesmo erro
+    de prescrever zona de FC sem cinta. (O <b>ajuste por aderência ENTROU</b>, a pedido dele — ver §7.)</li>
+  <li><b>Zonas de FC, pace prescrito por zona, previsão de tempo de prova.</b> Guard rail do
+    <code>BENCHMARK-TREINO.md</code> §1 — não brigar no dado de treino sem wearable.</li>
+  <li><b>Outros esportes.</b> Decisão dele: <b>só corrida</b>. O construtor nasce com um esporte, e
+    o form avulso continua servindo o resto.</li>
+  <li><b>Musculação/força estruturada</b> (séries, cargas). Outro produto dentro do produto.</li>
+  <li><b>Chat com a IA sobre o plano.</b> A frente de IA já descartou coach conversacional aberto —
+    aqui o diálogo é a tela de <b>ajuste</b>, com 3 controles, não uma caixa de texto.</li>
+</ul>
+
+<p class="sub" style="margin-top:26px;color:var(--dim2)">
+  Fontes da pesquisa que sustentam §3 e §5: documentação da Runna sobre criação de plano e
+  calibragem por condição atual; comparativos de geradores de plano por IA (o gargalo de entrega e
+  a falta de adaptação); material sobre a regra dos 10% e sua crítica; protocolos de taper; e a
+  literatura de UX de formulário sobre divulgação progressiva e uma pergunta por tela.
+  Nada aqui foi codado — é protótipo.
+</p>
+
+</div>
+</body>
+</html>
